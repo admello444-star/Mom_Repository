@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3V-P Sizing Results</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 2em; }
+        .card { border: 1px solid #ccc; border-radius: 8px; padding: 1em; }
+        h1, h2 { text-align: center; }
+        h2 { border-bottom: 1px solid #eee; padding-bottom: 0.5em; margin-bottom: 1em; }
+        ul { list-style-type: none; padding: 0; }
+        li { background-color: #f9f9f9; border: 1px solid #eee; padding: 0.8em; margin-bottom: 0.5em; border-radius: 4px; }
+        .plot-container { grid-column: 1 / -1; /* Span both columns */ }
+        .summary-code { font-weight: bold; font-size: 1.2em; text-align: center; margin-bottom: 1em; }
+    </style>
+</head>
+<body>
+    <h1>3V-P Sizing Results</h1>
+
+    <div class="dashboard">
+        <div class="card summary-card">
+            <h2>Summary</h2>
+            <p class="summary-code">{{ summary.full_code }}</p>
+        </div>
+
+        <div class="card quantitative-card">
+            <h2>Quantitative Data</h2>
+            <ul>
+                {% for key, value in quantitative_data.items() %}
+                    <li><strong>{{ key }}:</strong> {{ value }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card insights-card">
+            <h2>Insights & Recommendations</h2>
+            <h3>Recommended Bra Styles:</h3>
+            <ul>
+                {% for style in insights.bra_recommendations %}
+                    <li>{{ style }}</li>
+                {% else %}
+                    <li>No specific recommendations based on inputs.</li>
+                {% endfor %}
+            </ul>
+            <h3>Fit Considerations:</h3>
+            <ul>
+                {% for note in insights.fit_considerations %}
+                    <li>{{ note }}</li>
+                {% else %}
+                    <li>No specific fit notes.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card plot-container">
+            <h2>Visual Representation</h2>
+            <div id="plot">
+                {{ plot_html|safe }}
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 2em;">
+        <a href="/">Go Back</a>
+    </div>
+
+</body>
+</html>

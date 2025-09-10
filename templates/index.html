@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3V-P Breast Sizing & Visualization</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        .form-group { margin-bottom: 1em; }
+        label { display: block; margin-bottom: 0.5em; }
+        select, input[type="number"] { padding: 0.5em; width: 200px; }
+        #asymmetric-inputs { display: none; border: 1px solid #ccc; padding: 1em; margin-top: 1em; }
+    </style>
+</head>
+<body>
+    <h1>3V-P Breast Sizing & Visualization Tool</h1>
+    <form action="/calculate" method="post">
+        <div class="form-group">
+            <label for="band_size">Band Size (inches):</label>
+            <input type="number" id="band_size" name="band_size" required>
+        </div>
+
+        <div class="form-group">
+            <label for="v1_volume">V1 - Volume:</label>
+            <select id="v1_volume" name="v1_volume" required>
+                <option value="V1-1">V1-1 (Very Small / Tennis Ball)</option>
+                <option value="V1-2">V1-2 (Small / Grapefruit)</option>
+                <option value="V1-3" selected>V1-3 (Medium / Cantaloupe)</option>
+                <option value="V1-4">V1-4 (Large / Basketball)</option>
+                <option value="V1-5">V1-5 (Very Large / Exceeds Basketball)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="v2_spacing">V2 - Breast Spacing:</label>
+            <select id="v2_spacing" name="v2_spacing" required>
+                <option value="V2-Close Set">Close Set</option>
+                <option value="V2-Average Set" selected>Average Set</option>
+                <option value="V2-Wide Set">Wide Set</option>
+                <option value="V2-Monoboob">Monoboob</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="v3_type">V3 - V-Type (Shape):</label>
+            <select id="v3_type" name="v3_type" onchange="handleAsymmetry(this.value)" required>
+                <option value="V3-Round" selected>Round</option>
+                <option value="V3-Tear Drop">Tear Drop</option>
+                <option value="V3-Bell">Bell</option>
+                <option value="V3-Cone">Cone</option>
+                <option value="V3-Asymmetric">Asymmetric</option>
+            </select>
+        </div>
+
+        <div id="asymmetric-inputs">
+            <p>Please provide separate values for Left and Right sides:</p>
+            <hr>
+            <h4>Left Breast</h4>
+            <div class="form-group">
+                <label for="v1_volume_left">V1 - Volume (Left):</label>
+                <select id="v1_volume_left" name="v1_volume_left">
+                    <option value="V1-1">V1-1 (Very Small / Tennis Ball)</option>
+                    <option value="V1-2">V1-2 (Small / Grapefruit)</option>
+                    <option value="V1-3" selected>V1-3 (Medium / Cantaloupe)</option>
+                    <option value="V1-4">V1-4 (Large / Basketball)</option>
+                    <option value="V1-5">V1-5 (Very Large / Exceeds Basketball)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="v3_type_left">V3 - V-Type (Shape) (Left):</label>
+                <select id="v3_type_left" name="v3_type_left">
+                    <option value="V3-Round" selected>Round</option>
+                    <option value="V3-Tear Drop">Tear Drop</option>
+                    <option value="V3-Bell">Bell</option>
+                    <option value="V3-Cone">Cone</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="p_projection_left">P - Projection (Left):</label>
+                <select id="p_projection_left" name="p_projection_left">
+                    <option value="P-1">P-1 (Shallow)</option>
+                    <option value="P-2" selected>P-2 (Average)</option>
+                    <option value="P-3">P-3 (Projected)</option>
+                </select>
+            </div>
+            <hr>
+            <h4>Right Breast</h4>
+            <div class="form-group">
+                <label for="v1_volume_right">V1 - Volume (Right):</label>
+                <select id="v1_volume_right" name="v1_volume_right">
+                    <option value="V1-1">V1-1 (Very Small / Tennis Ball)</option>
+                    <option value="V1-2">V1-2 (Small / Grapefruit)</option>
+                    <option value="V1-3" selected>V1-3 (Medium / Cantaloupe)</option>
+                    <option value="V1-4">V1-4 (Large / Basketball)</option>
+                    <option value="V1-5">V1-5 (Very Large / Exceeds Basketball)</option>
+                </select>
+            </div>
+             <div class="form-group">
+                <label for="v3_type_right">V3 - V-Type (Shape) (Right):</label>
+                <select id="v3_type_right" name="v3_type_right">
+                    <option value="V3-Round" selected>Round</option>
+                    <option value="V3-Tear Drop">Tear Drop</option>
+                    <option value="V3-Bell">Bell</option>
+                    <option value="V3-Cone">Cone</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="p_projection_right">P - Projection (Right):</label>
+                <select id="p_projection_right" name="p_projection_right">
+                    <option value="P-1">P-1 (Shallow)</option>
+                    <option value="P-2" selected>P-2 (Average)</option>
+                    <option value="P-3">P-3 (Projected)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" id="symmetric-projection">
+            <label for="p_projection">P - Projection:</label>
+            <select id="p_projection" name="p_projection" required>
+                <option value="P-1">P-1 (Shallow)</option>
+                <option value="P-2" selected>P-2 (Average)</option>
+                <option value="P-3">P-3 (Projected)</option>
+            </select>
+        </div>
+
+        <button type="submit">Calculate & Visualize</button>
+    </form>
+
+    <script>
+        function handleAsymmetry(value) {
+            const asymmetricInputs = document.getElementById('asymmetric-inputs');
+            const symmetricProjection = document.getElementById('symmetric-projection');
+            const v1Volume = document.getElementById('v1_volume');
+            const pProjection = document.getElementById('p_projection');
+            const v1VolumeLeft = document.getElementById('v1_volume_left');
+            const v3TypeLeft = document.getElementById('v3_type_left');
+            const pProjectionLeft = document.getElementById('p_projection_left');
+            const v1VolumeRight = document.getElementById('v1_volume_right');
+            const v3TypeRight = document.getElementById('v3_type_right');
+            const pProjectionRight = document.getElementById('p_projection_right');
+
+
+            if (value === 'V3-Asymmetric') {
+                asymmetricInputs.style.display = 'block';
+                symmetricProjection.style.display = 'none';
+                v1Volume.required = false;
+                pProjection.required = false;
+                v1VolumeLeft.required = true;
+                v3TypeLeft.required = true;
+                pProjectionLeft.required = true;
+                v1VolumeRight.required = true;
+                v3TypeRight.required = true;
+                pProjectionRight.required = true;
+            } else {
+                asymmetricInputs.style.display = 'none';
+                symmetricProjection.style.display = 'block';
+                v1Volume.required = true;
+                pProjection.required = true;
+                v1VolumeLeft.required = false;
+                v3TypeLeft.required = false;
+                pProjectionLeft.required = false;
+                v1VolumeRight.required = false;
+                v3TypeRight.required = false;
+                pProjectionRight.required = false;
+            }
+        }
+        // Set initial state on page load
+        handleAsymmetry(document.getElementById('v3_type').value);
+    </script>
+
+</body>
+</html>
